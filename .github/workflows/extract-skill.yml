@@ -11,30 +11,46 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Safely extract skill ZIP
+      - name: Safely extract nested skill archives
         run: |
           python - <<'PY'
           from pathlib import Path
           from zipfile import ZipFile
+          from io import BytesIO
+
           root = Path("skill").resolve()
           root.mkdir(exist_ok=True)
-          with ZipFile("faceless-shorts-skill.zip") as z:
-              for item in z.infolist():
-                  target = (root / item.filename).resolve()
-                  if target != root and root not in target.parents:
+
+          def extract(archive, destination, depth=0):
+              if depth > 5:
+                  raise SystemExit("Too many nested ZIP levels")
+              for item in archive.infolist():
+                  target = (destination / item.filename).resolve()
+                  if target != destination and destination not in target.parents:
                       raise SystemExit(f"Unsafe ZIP path: {item.filename}")
                   if item.is_dir():
                       target.mkdir(parents=True, exist_ok=True)
+                      continue
+                  data = archive.read(item)
+                  if item.filename.lower().endswith(".zip"):
+                      with ZipFile(BytesIO(data)) as nested:
+                          extract(nested, target.parent, depth + 1)
                   else:
                       target.parent.mkdir(parents=True, exist_ok=True)
-                      with z.open(item) as src, target.open("wb") as dst:
-                          dst.write(src.read())
-          print(f"Extracted {sum(1 for p in root.rglob('*') if p.is_file())} files")
+                      target.write_bytes(data)
+
+          with ZipFile("faceless-shorts-skill.zip") as outer:
+              extract(outer, root)
+
+          files = [p for p in root.rglob("*") if p.is_file()]
+          print(f"Extracted {len(files)} files")
+          for path in files[:30]:
+              print(path.relative_to(root))
           PY
       - name: Commit extracted files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add skill/
-          git commit -m "Extract faceless-shorts skill files" || echo "No changes to commit"
+          git commit -m "Extract nested faceless-shorts skill files" || echo "No changes to commit"
           git push
