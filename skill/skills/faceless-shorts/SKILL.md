@@ -151,3 +151,6 @@ background, and QA with `sheet review/all.jpg 1 10` first). Their STYLE.md files
 ## Never
 Generate images or video with AI; spend the user's money or credits; upload to YouTube or any host without the user asking and confirming; copy another creator's script, shots or frames;
 overwrite a user's project without asking; ship a frame you haven't looked at.
+
+## 6. SEO workflow (additive extension)
+Before the plan in section 2, follow `SEO_WORKFLOW.md` to research the topic and prepare the video's SEO package. Keep all existing production, style, QA, and publishing instructions above unchanged. Add the chosen topic angle, evidence for demand, competitor gap, search-focused title, Shorts-feed title option, description, relevant tags, thumbnail/first-frame concept, and factual sources to the plan. Do not invent search volume, competition scores, view counts, or analytics. vidIQ is optional; if its free credits are unavailable, use manual YouTube autocomplete, YouTube search, and available YouTube Studio data. Keep research notes separate from the narration. After publication, use actual Studio analytics to inform the next topic and hook; never promise a particular view count.
