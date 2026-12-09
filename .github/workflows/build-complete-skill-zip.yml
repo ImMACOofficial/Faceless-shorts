@@ -1,0 +1,96 @@
+name: Build complete Faceless Shorts ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out complete repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build and verify complete skill archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          import hashlib
+
+          repo = Path.cwd()
+          skill = repo / "skill" / "skills" / "faceless-shorts"
+          if not (skill / "SKILL.md").is_file():
+              raise SystemExit("ERROR: original SKILL.md is missing")
+          if not (skill / "SEO_WORKFLOW.md").is_file():
+              raise SystemExit("ERROR: SEO_WORKFLOW.md is missing")
+
+          output_dir = repo / "dist"
+          output_dir.mkdir(exist_ok=True)
+          output_zip = output_dir / "faceless-shorts-complete.zip"
+
+          files = sorted(p for p in skill.rglob("*") if p.is_file())
+          if not files:
+              raise SystemExit("ERROR: skill folder is empty")
+
+          # Include the entire extracted skill tree without filtering or deleting files.
+          entries = []
+          for path in files:
+              rel = path.relative_to(skill).as_posix()
+              entries.append((path, f"faceless-shorts/{rel}"))
+
+          # Preserve both original source archives byte-for-byte inside the package too.
+          original_archives = [
+              (repo / "faceless-shorts-skill.zip", "original-archives/faceless-shorts-root.zip"),
+              (repo / "skill" / "faceless-shorts-skill.zip", "original-archives/faceless-shorts-skill.zip"),
+          ]
+          for path, archive_name in original_archives:
+              if path.is_file():
+                  entries.append((path, archive_name))
+
+          manifest_lines = []
+          with ZipFile(output_zip, "w", compression=ZIP_DEFLATED, compresslevel=6) as zf:
+              for path, archive_name in entries:
+                  data = path.read_bytes()
+                  zf.writestr(archive_name, data)
+                  digest = hashlib.sha256(data).hexdigest()
+                  manifest_lines.append(f"{digest}  {len(data)} bytes  {archive_name}")
+              zf.writestr(
+                  "MANIFEST.sha256.txt",
+                  "\n".join(manifest_lines) + "\n",
+              )
+
+          # Re-open the ZIP and confirm every source file and both available archives are present.
+          with ZipFile(output_zip, "r") as zf:
+              names = set(zf.namelist())
+              missing = [name for _, name in entries if name not in names]
+              bad = zf.testzip()
+              if missing:
+                  raise SystemExit(f"ERROR: missing packaged files: {missing}")
+              if bad:
+                  raise SystemExit(f"ERROR: ZIP integrity check failed at {bad}")
+              packaged_skill_files = [n for n in names if n.startswith("faceless-shorts/")]
+              if len(packaged_skill_files) != len(files):
+                  raise SystemExit(
+                      f"ERROR: expected {len(files)} skill files, found {len(packaged_skill_files)}"
+                  )
+
+          print(f"SUCCESS: packaged {len(files)} skill files")
+          print(f"SUCCESS: included {len(original_archives)} original archive slots (when present)")
+          print(f"ZIP: {output_zip}")
+          print(f"SIZE: {output_zip.stat().st_size} bytes")
+          PY
+
+      - name: Upload complete ZIP as downloadable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: faceless-shorts-complete
+          path: dist/faceless-shorts-complete.zip
+          if-no-files-found: error
+          retention-days: 30
