@@ -73,7 +73,9 @@ The existing skill remains the source of truth for its video styles, narration, 
 ## Important limits
 
 - The 45-minute target must be validated with a real test video.
-- A running process is not a guarantee against an idle timeout. Configure the Codespaces idle timeout in GitHub settings and keep the batch shorter than that timeout where possible.
+- The default idle timeout is 30 minutes. Set your personal Codespaces default idle timeout to 240 minutes (4 hours) in GitHub Settings → Codespaces before creating the Codespace. Terminal output and interaction count as activity, but do not rely on a quiet process to keep it awake. A Codespace also has a hard 12-hour maximum lifetime.
 - The monthly storage allowance is separate from compute. Model files, generated projects, videos, and extensions all contribute to storage usage.
 - This repository does not contain API keys, YouTube credentials, or provider secrets. Add secrets only through an appropriate private secret store; never commit them to this public repository.
+- The Claude Code CLI and its authentication are not installed by this container script. The existing skill is linked into the Claude Code skills folder so it can be detected if Claude Code is already installed and authorized in the environment.
+- FreeLLMAPI is not installed or configured yet. Its compatibility with Claude Code must be verified before connecting it; keep all provider keys out of the repository.
 - The dev container does not automatically start a Codespace on a schedule. Start it manually before the planned production window.
