@@ -154,3 +154,133 @@ overwrite a user's project without asking; ship a frame you haven't looked at.
 
 ## 6. SEO workflow (additive extension)
 Before the plan in section 2, follow `SEO_WORKFLOW.md` to research the topic and prepare the video's SEO package. Keep all existing production, style, QA, and publishing instructions above unchanged. Add the chosen topic angle, evidence for demand, competitor gap, search-focused title, Shorts-feed title option, description, relevant tags, thumbnail/first-frame concept, and factual sources to the plan. Do not invent search volume, competition scores, view counts, or analytics. vidIQ is optional; if its free credits are unavailable, use manual YouTube autocomplete, YouTube search, and available YouTube Studio data. Keep research notes separate from the narration. After publication, use actual Studio analytics to inform the next topic and hook; never promise a particular view count.
+
+## AXIOMIFT CONTENT ENGINE v2.0
+
+This section integrates AXIOMIFT's channel strategy, topic research, scripting, SEO, metadata, and publishing rules with the production workflow above. The existing style implementations, renderer, voice/caption timing, build process, visual QA, and delivery workflow remain authoritative for production. For AXIOMIFT videos, this section overrides conflicting generic topic, script, title, and metadata guidance. Explicit instructions from the user in the current conversation take precedence.
+
+### Channel strategy and baseline
+
+AXIOMIFT is an educational Shorts channel covering the human body, science, space, and history. Treat these supplied analytics as a dated baseline, not live data: 36 uploads, 23 subscribers, 34,418 lifetime views, about 962 views per video, best video 1,865 views; roughly 9 Shorts/week; 12 likes/video and 1.12% engagement; 90-day views: 31,108 Shorts feed (95.6%), 1,021 search (3.1%), 273 channel page, 13 subscriber views; 30 subscribers gained and 8 lost; top-video average view percentage 42–83%. Existing titles score 93–94/100 in the user's vidIQ model. Refine the established title format rather than rebuilding it.
+
+Prioritize converting feed impressions into completed views and returning viewers. Retention is not assumed to be the only limiter. Do not increase upload volume to solve weak conversion. Recheck YouTube Studio when accessible; never present this baseline as current analytics.
+
+### AXIOMIFT category and style mapping
+
+Keep categories distinct. These mappings take priority over generic style selection for AXIOMIFT:
+
+| Category | Style |
+|---|---|
+| Science | Inside Out |
+| History | Paper Atlas + Tall Tale |
+| What If (History) | Tall Tale |
+| What If in Movies | Tall Tale adapted to the movie's universe |
+| Movies | Tall Tale adapted to the movie's world |
+
+Never use Paper Atlas outside History. The two movie categories are MCU topics only. For movie videos, research the real characters' story facts (role, personality, powers, relationships, arc, and relevant events) from reliable sources and record sources in `script.json`. Do not research or copy their visual designs. Create original stand-in characters in Tall Tale's style and save reusable cast models in `src/core/kit.js`. Narration/title may name the real characters and movie; settings and props may reflect the movie's world. No copyrighted footage, character art, logos, or music.
+
+### Topic selection, demand, repetition, and queue
+
+Before scripting, research the topic and phrasing using the SEO workflow. Use YouTube autocomplete/search, available Studio data, and vidIQ only when accessible. Never invent search volume, competition, view counts, or analytics. If metrics cannot be verified, use `null` and describe the qualitative evidence; do not substitute zero.
+
+- Choose the strongest verified natural search phrase. Compare variants such as “why do we …” and “why does your …”.
+- Reject a phrase with measured zero search volume; rephrase around a supported query or reject the topic.
+- Prefer competition at or below 70. Above 70 requires an unusually strong visual angle and a stated reason.
+- Favor everyday physical experiences, bodily reflexes, sensations, sounds, weather, and visible space phenomena. Avoid abstract academic framing.
+- Check the channel catalogue and Drive folder for repeats. Reject near-duplicates unless the angle/mechanism is genuinely different.
+
+Known covered topics: goosebumps, funny bone, hypnic jerks, dizziness on standing, holding in a sneeze, ice cream headaches, breathing out fat, blinking, seashells, spicy food, ear popping, eye-rub lights, doorknob static, onions, ear ringing, eyelid twitching, runny nose when crying, contagious yawning, butterflies in the stomach, pounding heart when scared, hiccups, and stomach growling.
+
+Maintain a queue of the next three topics. The close of each video must promise the next queued topic, and the queue must be updated. If no next topic is supplied, choose an adjacent topic in the same broad category and state it in the package.
+
+### Script structure and writing rules
+
+Target 30–38 seconds and 95–115 spoken words. Use this beat structure:
+
+| Beat | Time | Job |
+|---|---|---|
+| Hook | 0–3 s | Name a familiar experience and promise a later payoff; withhold the mechanism. |
+| Setup | 3–10 s | Raise the stakes or introduce a counter-intuitive detail. |
+| Mechanism | 10–24 s | Explain the process concretely, with a named body part/process. Use a number only if verified. |
+| Pattern interrupt | about 15 s | Add a reversal, scale shift, or verified number. |
+| Payoff | 24–32 s | Deliver the exact payoff promised by the hook. |
+| Close | 32–38 s | Name one specific next video. |
+
+Never answer the title question in the first five seconds. Use short, spoken sentences (usually 4–12 words), contractions, and natural rhythm. Keep one central idea. Open with tension, never a greeting. Banned openers: “Hey guys”, “Welcome back”, “In this video”, “Did you know”, “Have you ever wondered”, “Let's talk about”, “Today we're looking at”. Avoid filler such as “basically”, “essentially”, “as we all know”, “it turns out that”, and “interestingly”. Do not bolt a second fact onto the ending.
+
+Every claim must be accurate. Never invent figures, studies, researchers, or percentages. Qualify uncertain explanations and distinguish hypotheses from established facts. Health/body topics explain mechanisms only: no diagnosis, treatment, dosage, cure, medical instruction, claims that symptoms are harmless, or alarmist language. Tone is curious, direct, and conversational, not lecture-like or hype-driven. On-screen text compresses narration rather than duplicating it. Preserve the renderer's 1–3-word caption chunks and one highlighted yellow word per caption.
+
+### Titles and metadata
+
+**Title:** Keep the direct-question format “Why Do/Does …?” or “What If …?”. Under 60 characters including hashtag, title case, question mark, and exactly one final hashtag `#shorts`. Use the strongest verified search phrasing. No extra hashtags, emoji, pipe, unsupported clickbait, or unnecessary numbers.
+
+**Description:** 200–420 characters, no more than two short paragraphs. The first sentence includes the primary search phrase naturally once. Earn the watch without revealing the answer. No keyword stuffing, repeated phrases, link spam, or emoji in prose. Put exactly three relevant hashtags on a separate final line.
+
+**Tags:** 10–14 comma-separated tags, under 500 characters including commas, ordered by importance. Include 2–3 exact topic phrases, 2–3 broad category terms, 2–3 close variants/synonyms, 1–2 audience-intent terms, and one channel term. Use only supported phrases; no zero-volume terms, competitor names, unrelated viral terms, or misleading tags. Tags and hashtags are separate fields.
+
+**Cover/first frame:** Cover text is 2–5 readable words, phrased as a compressed question, not an answer or a verbatim repeat of the hook. The first frame must show motion, a face-adjacent subject, or a visually unusual object; never use a static title card. Keep text high-contrast and clear of the subject. Provide visual cues for every beat.
+
+### Editorial JSON package
+
+For AXIOMIFT editorial planning and SEO, output valid JSON only with exactly these keys. Save this as an editorial package (for example, `content.json`); convert approved content into the renderer's existing `script.json` format during Build. Do not replace the renderer schema.
+
+```json
+{
+  "topic_check": {
+    "approved": true,
+    "primary_search_phrase": "",
+    "monthly_search_volume": null,
+    "competition": null,
+    "rejected_reason": null
+  },
+  "title": "",
+  "cover_text": [],
+  "script_beats": [
+    {"beat": "hook", "timecode": "0:00-0:03", "line": ""},
+    {"beat": "setup", "timecode": "0:03-0:10", "line": ""},
+    {"beat": "mechanism", "timecode": "0:10-0:24", "line": ""},
+    {"beat": "pattern_interrupt", "timecode": "~0:15", "line": ""},
+    {"beat": "payoff", "timecode": "0:24-0:32", "line": ""},
+    {"beat": "close", "timecode": "0:32-0:38", "line": ""}
+  ],
+  "full_narration": "",
+  "word_count": 0,
+  "on_screen_text": [],
+  "visual_cues": [],
+  "description": "",
+  "tags": [],
+  "hashtags": [],
+  "pinned_comment": "",
+  "next_video_promise": "",
+  "upload_settings": {
+    "format": "shorts",
+    "duration_seconds": 0,
+    "category_id": "27",
+    "default_language": "en",
+    "default_audio_language": "en",
+    "made_for_kids": false,
+    "privacy": "private"
+  }
+}
+```
+
+If `topic_check.approved` is false, return only the `topic_check` object with rejection reason and stop. For unavailable search metrics use `null`, never a fabricated zero. Keep factual sources in the production project's `script.json` `sources` field too.
+
+### Upload and publishing defaults
+
+Vertical 9:16 Shorts; 30–38 seconds, never over 60; target under 40. Category ID `27` (Education); default language/audio language `en`; made for kids `false`; standard YouTube license; embeddable `true`; comments enabled. Add one specific question as the pinned comment. Assign a relevant topic playlist (human body, space, science, history) when the connected action supports it. End screens/cards do not apply. Do not manually add captions when YouTube auto-captions are accurate; burned-in text remains the primary accessibility layer.
+
+Normal publishing slots are 12:00 and 18:00 in Asia/Dhaka. Keep the existing cadence; do not increase volume. For MAKE VIDEO, schedule the next 18:00 slot. For MAKE TWO, use the nearest upcoming 12:00 and 18:00 slots. MAKE THREE requires asking for a third slot. The editorial JSON's `public` value is not permission to publish immediately: follow section 5b's upload, comment, and scheduling safeguards.
+
+Before every upload, verify the connected YouTube channel. The previously observed connection was Curion (@curiomaco); do not assume it is AXIOMIFT or AI-Facts. Never upload twice. Verify processing and scheduling from successful tool results. If comments, pinning, playlists, or scheduling are unsupported, state the exact limitation and do not claim completion. Never use a public temporary host without explicit user approval.
+
+### Shortcut precedence
+
+**MAKE VIDEO** is full approval for one Short, including upload and scheduling: no intake, plan, or “Build it?” confirmation. Choose one eligible topic after demand/repetition checks, use AXIOMIFT category mapping, produce the editorial package, build, inspect every contact-sheet frame, fix and recheck, compress files over 3 MB to under 3 MB as specified above, upload, add the question comment, and schedule for the next 18:00 Asia/Dhaka slot. If any required step fails, do not publish; report the exact failed step/error.
+
+**MAKE TWO** creates two Shorts and schedules the nearest upcoming 12:00 and 18:00 slots. **MAKE THREE** requires the user to specify the third publication time. For ordinary requests, use the existing intake and plan-and-wait workflow. “Wait” or “don't” means stop immediately. Delete or remake only when asked.
+
+### AXIOMIFT self-check
+
+Before approving a package, verify: hook unanswered until after five seconds; payoff after 24 seconds; close names a queued next topic; 95–115 words and 30–38 seconds; facts supported; description includes the primary phrase without spoiling; 10–14 relevant tags under 500 characters; exactly three hashtags including `#shorts`; cover text 2–5 words; first frame immediately communicates the question and has motion/compelling subject; no banned opener, filler, medical advice, or false certainty; topic is distinct from the catalogue; category/style mapping, production QA, and safe publishing rules are followed.
+
