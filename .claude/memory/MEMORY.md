@@ -1,0 +1,22 @@
+# Shared Project Memory
+
+## Repository
+- GitHub repository: `ImMACOofficial/Faceless-shorts`.
+- Working branch: `codespaces-2core-setup`.
+- Main project: Faceless Shorts / AXIOMIFT content production skill.
+- Main skill: `skill/skills/faceless-shorts/SKILL.md`.
+
+## Environment
+- GitHub Codespaces configuration exists under `.devcontainer/`.
+- The current devcontainer is configured for a 2-core / 8 GB Codespace, Node.js 22, Python 3.11, FFmpeg, Chrome, and desktop-lite.
+- FreeLLMAPI and Claude Code still need to be installed and tested in the Codespace.
+
+## Persistence decisions
+- Shared Claude instructions and memory belong in this repository.
+- FreeLLMAPI's safe setup documentation and non-secret templates may be committed.
+- FreeLLMAPI's database, provider keys, encryption key, and runtime state must remain local and ignored by Git.
+- Automatic GitHub sync must never include secrets or runtime databases.
+
+## Confirmed integrations
+- The user wants Claude Code to work with Zapier and Google Drive.
+- Those integrations are not yet configured or tested in this Codespace.
