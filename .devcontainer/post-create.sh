@@ -23,6 +23,9 @@ echo "[4/4] Linking the existing Faceless Shorts skill for Claude Code..."
 mkdir -p "$HOME/.claude/skills" "$HOME/faceless-shorts"
 ln -sfn "$PWD/skill/skills/faceless-shorts" "$HOME/.claude/skills/faceless-shorts"
 
+echo "[5/5] Starting repository auto-sync..."
+bash .devcontainer/start-services.sh
+
 echo
 echo "Codespaces base setup complete."
 echo "Next run: bash skill/skills/faceless-shorts/scripts/setup.sh"
