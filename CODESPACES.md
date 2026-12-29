@@ -79,3 +79,35 @@ The existing skill remains the source of truth for its video styles, narration, 
 - The Claude Code CLI and its authentication are not installed by this container script. The existing skill is linked into the Claude Code skills folder so it can be detected if Claude Code is already installed and authorized in the environment.
 - FreeLLMAPI is not installed or configured yet. Its compatibility with Claude Code must be verified before connecting it; keep all provider keys out of the repository.
 - The dev container does not automatically start a Codespace on a schedule. Start it manually before the planned production window.
+
+## Claude Code, shared memory, and automatic GitHub sync
+
+The repository includes:
+- `CLAUDE.md`: shared project instructions loaded by Claude Code.
+- `.claude/settings.json`: enables Claude auto-memory and directs it into the repository's `.claude/memory/` folder.
+- `.claude/memory/MEMORY.md`: shared durable project notes.
+- `scripts/auto-sync.sh`: checks for repository changes every 120 seconds, then commits and pushes them to the current branch.
+- `.devcontainer/start-services.sh`: starts the background sync process when the Codespace is created or restarted.
+
+The sync process requires a working GitHub remote and configured Git author identity. It uses the Codespace's Git credentials for `git push`. Check its log with:
+
+~~~bash
+tail -n 60 /tmp/faceless-shorts-auto-sync.log
+~~~
+
+To check whether it is running:
+
+~~~bash
+cat /tmp/faceless-shorts-auto-sync.pid
+~~~
+
+The sync script includes a basic credential-pattern check, and `.gitignore` excludes environment files, common secret files, FreeLLMAPI runtime data, databases, generated media, and caches. This is a safety layer, not a guarantee that every possible secret can be detected. Review changes before adding sensitive content.
+
+Automatic sync runs while the Codespace is running. It cannot guarantee a final commit at the exact instant a Codespace is forcibly stopped or deleted. Normal Codespace stop/start retains the workspace filesystem; deleting the Codespace can remove local-only data.
+
+## FreeLLMAPI storage
+
+The repository contains safe FreeLLMAPI setup documentation in `freellmapi/README.md`. The live app database, provider credentials, and encryption key must remain in the ignored `freellmapi/runtime/` directory or another private persistent volume. They are not committed to GitHub. Back up sensitive runtime data only with an encrypted backup method; do not put raw database files or keys in this repository.
+
+FreeLLMAPI's official installer requires Docker. Confirm Docker works in the Codespace before installing it. Claude Code's FreeLLMAPI connection should be configured only after the local API is running and its model catalogue is verified.
+
