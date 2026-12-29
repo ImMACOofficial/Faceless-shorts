@@ -11,3 +11,7 @@ To build a complete downloadable ZIP:
 4. Open the completed run and download the `faceless-shorts-complete` artifact.
 
 The ZIP contains the full extracted skill folder, both original source ZIP archives, and a SHA-256 manifest. The workflow verifies that every skill file is present and that the ZIP passes its integrity check. The artifact is retained by GitHub Actions for 30 days.
+
+## GitHub Codespaces
+
+See [CODESPACES.md](CODESPACES.md) for the 2-core Codespaces configuration, setup steps, and the monthly 60-video compute budget.
