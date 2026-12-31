@@ -5,6 +5,15 @@ on:
     # 08:00 Bangladesh time (UTC+6), every day.
     - cron: "0 2 * * *"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "Test the connection safely, or run the two-video production."
+        type: choice
+        options:
+          - test
+          - produce
+        default: test
+        required: true
 
 permissions:
   contents: read
@@ -67,7 +76,25 @@ jobs:
           echo "::error::Codespace did not become available within 15 minutes."
           exit 1
 
+      - name: Safe connection test (does not generate videos)
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'test'
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh codespace ssh --codespace "${CODESPACE_NAME}" -- -i "$HOME/.ssh/codespace_actions" bash -lc '
+            set -euo pipefail
+            test -d /workspaces/Faceless-shorts
+            test -f "$HOME/freellmapi/docker-compose.yml" || test -f "$HOME/freellmapi/compose.yml"
+            cd "$HOME/freellmapi"
+            docker compose up -d >/dev/null
+            docker compose ps
+            cd /workspaces/Faceless-shorts
+            claude --version
+            echo "Safe test passed: Codespace SSH, project, FreeLLMAPI, and Claude CLI are reachable."
+          '
+
       - name: Start FreeLLMAPI, wait until 08:30, and run Claude
+        if: github.event_name == 'schedule' || inputs.mode == 'produce'
         shell: bash
         run: |
           set -euo pipefail
