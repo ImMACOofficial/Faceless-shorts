@@ -29,7 +29,7 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.CODESPACES_TOKEN }}
       CODESPACE_SSH_PRIVATE_KEY: ${{ secrets.CODESPACE_SSH_PRIVATE_KEY }}
-      CODESPACE_NAME: miniature-capybara-g4g59wrwp6hvgr6
+      CODESPACE_NAME: miniature-capybara-g4g59wrgrwp6hvgr6
 
     steps:
       - name: Check required secret
