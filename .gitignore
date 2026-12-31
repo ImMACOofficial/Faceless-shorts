@@ -1,0 +1,56 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+**/!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+secrets.*
+credentials/
+credentials.*
+.token
+.token.*
+
+# FreeLLMAPI runtime: database, encryption key, logs and local state
+freellmapi/runtime/
+freellmapi/data/
+freellmapi/*.db
+freellmapi/*.sqlite
+freellmapi/*.sqlite3
+
+# Claude local settings and private state
+.claude/settings.local.json
+.claude/*.local.md
+
+# Generated media and model assets
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.cache/
+.cache-*/
+models/
+*.gguf
+*.onnx
+*.safetensors
+*.pt
+*.pth
+*.wav
+*.mp3
+*.mp4
+*.webm
+*.mov
+*.mkv
+renders/
+output/
+outputs/
+temp/
+tmp/
+*.log
+.DS_Store
