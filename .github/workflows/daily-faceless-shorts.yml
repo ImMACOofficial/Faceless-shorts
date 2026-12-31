@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 360
     env:
       GH_TOKEN: ${{ secrets.CODESPACES_TOKEN }}
+      CODESPACE_SSH_PRIVATE_KEY: ${{ secrets.CODESPACE_SSH_PRIVATE_KEY }}
       CODESPACE_NAME: miniature-capybara-g4g59wrwp6hvgr6
 
     steps:
@@ -29,6 +30,20 @@ jobs:
             echo "::error::Add the repository Actions secret CODESPACES_TOKEN before enabling this schedule."
             exit 1
           fi
+          if [[ -z "${CODESPACE_SSH_PRIVATE_KEY}" ]]; then
+            echo "::error::Add the repository Actions secret CODESPACE_SSH_PRIVATE_KEY before enabling this schedule."
+            exit 1
+          fi
+
+      - name: Prepare the SSH key for Codespaces
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.ssh"
+          printf '%s\n' "$CODESPACE_SSH_PRIVATE_KEY" > "$HOME/.ssh/codespace_actions"
+          chmod 600 "$HOME/.ssh/codespace_actions"
+          ssh-keygen -y -f "$HOME/.ssh/codespace_actions" >/dev/null
+          echo "SSH key loaded."
 
       - name: Start the existing Codespace at 08:00
         shell: bash
@@ -56,7 +71,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh codespace ssh --codespace "${CODESPACE_NAME}" -- bash -lc '
+          gh codespace ssh --codespace "${CODESPACE_NAME}" -- -i "$HOME/.ssh/codespace_actions" bash -lc '
             set -euo pipefail
 
             cd "$HOME/freellmapi"
