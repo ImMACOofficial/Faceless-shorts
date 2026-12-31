@@ -64,7 +64,7 @@ jobs:
             echo "::error::The configured token cannot see a Codespace with the configured name. Check CODESPACES_TOKEN permissions and CODESPACE_NAME."
             exit 1
           fi
-          gh codespace start --codespace "$CODESPACE_NAME"
+          gh api -X POST "/user/codespaces/${CODESPACE_NAME}/start"
           echo "Codespace start requested."
 
       - name: Wait for Codespace to become available
