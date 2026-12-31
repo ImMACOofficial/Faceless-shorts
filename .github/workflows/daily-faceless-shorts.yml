@@ -51,8 +51,9 @@ jobs:
           mkdir -p "$HOME/.ssh"
           printf '%s\n' "$CODESPACE_SSH_PRIVATE_KEY" > "$HOME/.ssh/codespace_actions"
           chmod 600 "$HOME/.ssh/codespace_actions"
-          ssh-keygen -y -f "$HOME/.ssh/codespace_actions" >/dev/null
-          echo "SSH key loaded."
+          ssh-keygen -y -f "$HOME/.ssh/codespace_actions" > "$HOME/.ssh/codespace_actions.pub"
+          chmod 644 "$HOME/.ssh/codespace_actions.pub"
+          echo "SSH private and public keys prepared."
 
       - name: Find and start the existing Codespace
         shell: bash
