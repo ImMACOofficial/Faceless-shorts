@@ -52,33 +52,30 @@ jobs:
           echo "::error::Codespace did not become available within 15 minutes."
           exit 1
 
-      - name: Start FreeLLMAPI and check its container
+      - name: Start FreeLLMAPI, wait until 08:30, and run Claude
         shell: bash
         run: |
           set -euo pipefail
           gh codespace ssh --codespace "${CODESPACE_NAME}" -- bash -lc '
             set -euo pipefail
+
             cd "$HOME/freellmapi"
-            docker compose up -d
-            docker compose ps
-          '
+            docker compose up -d >/dev/null
+            echo "FreeLLMAPI start requested."
 
-      - name: Wait until 08:30 Bangladesh time
-        shell: bash
-        run: |
-          # The scheduled workflow starts at 02:00 UTC (08:00 Bangladesh time).
-          sleep 1800
+            # Wait for 02:30 UTC (08:30 Bangladesh time) on the current UTC date.
+            target="$(date -u -d "$(date -u +%F) 02:30:00" +%s)"
+            while (( "$(date +%s)" < target )); do
+              sleep 60
+              echo "Codespace is ready; waiting for 08:30 Bangladesh time."
+            done
 
-      - name: Run the exact Claude Code prompt
-        shell: bash
-        run: |
-          set -euo pipefail
-          gh codespace ssh --codespace "${CODESPACE_NAME}" -- bash -lc '
-            set -euo pipefail
             cd /workspaces/Faceless-shorts
             log_file="$HOME/faceless-shorts-daily-$(date +%F).log"
-            # Keep Drive filenames, generated content, and any diagnostic output
-            # inside the Codespace; do not print them into public Actions logs.
+
+            # Keep generated content and diagnostics inside the Codespace.
+            # Do not print Drive filenames, generated text, or credentials into
+            # the public GitHub Actions log.
             if claude -p "make two" --output-format text >"$log_file" 2>&1; then
               echo "Claude production command completed. Private log: $log_file"
             else
