@@ -54,11 +54,17 @@ jobs:
           ssh-keygen -y -f "$HOME/.ssh/codespace_actions" >/dev/null
           echo "SSH key loaded."
 
-      - name: Start the existing Codespace at 08:00
+      - name: Find and start the existing Codespace
         shell: bash
         run: |
           set -euo pipefail
-          gh api --method POST "/user/codespaces/${CODESPACE_NAME}/start" >/dev/null
+          echo "Codespaces visible to the configured token:"
+          gh codespace list --json name,state --jq '.[] | [.name, .state] | @tsv'
+          if ! gh codespace list --json name --jq '.[].name' | grep -Fxq "$CODESPACE_NAME"; then
+            echo "::error::The configured token cannot see a Codespace with the configured name. Check CODESPACES_TOKEN permissions and CODESPACE_NAME."
+            exit 1
+          fi
+          gh codespace start --codespace "$CODESPACE_NAME"
           echo "Codespace start requested."
 
       - name: Wait for Codespace to become available
