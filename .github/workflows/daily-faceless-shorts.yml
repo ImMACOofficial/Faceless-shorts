@@ -1,0 +1,89 @@
+name: Daily Faceless Shorts production
+
+on:
+  schedule:
+    # 08:00 Bangladesh time (UTC+6), every day.
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-faceless-shorts-production
+  cancel-in-progress: false
+
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      GH_TOKEN: ${{ secrets.CODESPACES_TOKEN }}
+      CODESPACE_NAME: miniature-capybara-g4g59wrwp6hvgr6
+
+    steps:
+      - name: Check required secret
+        shell: bash
+        run: |
+          if [[ -z "${GH_TOKEN}" ]]; then
+            echo "::error::Add the repository Actions secret CODESPACES_TOKEN before enabling this schedule."
+            exit 1
+          fi
+
+      - name: Start the existing Codespace at 08:00
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api --method POST "/user/codespaces/${CODESPACE_NAME}/start" >/dev/null
+          echo "Codespace start requested."
+
+      - name: Wait for Codespace to become available
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            state="$(gh codespace view --codespace "${CODESPACE_NAME}" --json state --jq '.state' 2>/dev/null || true)"
+            echo "Codespace state: ${state:-unknown}"
+            if [[ "${state}" == "Available" ]]; then
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::Codespace did not become available within 15 minutes."
+          exit 1
+
+      - name: Start FreeLLMAPI and check its container
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh codespace ssh --codespace "${CODESPACE_NAME}" -- bash -lc '
+            set -euo pipefail
+            cd "$HOME/freellmapi"
+            docker compose up -d
+            docker compose ps
+          '
+
+      - name: Wait until 08:30 Bangladesh time
+        shell: bash
+        run: |
+          # The scheduled workflow starts at 02:00 UTC (08:00 Bangladesh time).
+          sleep 1800
+
+      - name: Run the exact Claude Code prompt
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh codespace ssh --codespace "${CODESPACE_NAME}" -- bash -lc '
+            set -euo pipefail
+            cd /workspaces/Faceless-shorts
+            log_file="$HOME/faceless-shorts-daily-$(date +%F).log"
+            # Keep Drive filenames, generated content, and any diagnostic output
+            # inside the Codespace; do not print them into public Actions logs.
+            if claude -p "make two" --output-format text >"$log_file" 2>&1; then
+              echo "Claude production command completed. Private log: $log_file"
+            else
+              result=$?
+              echo "Claude production command failed (exit $result). Private log: $log_file"
+              exit "$result"
+            fi
+          '
