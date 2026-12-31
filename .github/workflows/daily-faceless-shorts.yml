@@ -88,11 +88,48 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh codespace ssh --codespace "${CODESPACE_NAME}" -- -i "$HOME/.ssh/codespace_actions" "bash -lc 'set -euo pipefail; test -d /workspaces/Faceless-shorts; test -f \"$HOME/freellmapi/docker-compose.yml\" || test -f \"$HOME/freellmapi/compose.yml\"; cd \"$HOME/freellmapi\"; docker compose up -d --force-recreate; docker compose ps; cd /workspaces/Faceless-shorts; claude --version; echo \"Safe test passed: Codespace SSH, project, FreeLLMAPI, and Claude CLI are reachable.\"'"
+          gh codespace ssh --codespace "${CODESPACE_NAME}" -- -i "$HOME/.ssh/codespace_actions" "bash -s" <<'REMOTE'
+          set -euo pipefail
+          test -d /workspaces/Faceless-shorts
+          test -f "$HOME/freellmapi/docker-compose.yml" || test -f "$HOME/freellmapi/compose.yml"
+          cd "$HOME/freellmapi"
+          docker compose up -d --force-recreate
+          docker compose ps
+          cd /workspaces/Faceless-shorts
+          claude --version
+          echo "Safe test passed: Codespace SSH, project, FreeLLMAPI, and Claude CLI are reachable."
+          REMOTE
 
       - name: Start FreeLLMAPI, wait until 08:30, and run Claude
         if: github.event_name == 'schedule' || inputs.mode == 'produce'
         shell: bash
         run: |
           set -euo pipefail
-          gh codespace ssh --codespace "${CODESPACE_NAME}" -- -i "$HOME/.ssh/codespace_actions" "bash -lc 'set -euo pipefail; cd \"$HOME/freellmapi\"; docker compose up -d --force-recreate; echo \"FreeLLMAPI start requested.\"; target=$(date -u -d \"$(date -u +%F) 02:30:00\" +%s); while (( $(date +%s) < target )); do sleep 60; echo \"Codespace is ready; waiting for 08:30 Bangladesh time.\"; done; cd /workspaces/Faceless-shorts; log_file=\"$HOME/faceless-shorts-daily-$(date +%F).log\"; if claude -p \"make two\" --output-format text >\"$log_file\" 2>&1; then echo \"Claude production command completed. Private log: $log_file\"; else result=$?; echo \"Claude production command failed (exit $result). Private log: $log_file\"; exit \"$result\"; fi'"
+          gh codespace ssh --codespace "${CODESPACE_NAME}" -- -i "$HOME/.ssh/codespace_actions" "bash -s" <<'REMOTE'
+          set -euo pipefail
+
+          cd "$HOME/freellmapi"
+          docker compose up -d --force-recreate
+          echo "FreeLLMAPI start requested."
+
+          # Wait for 02:30 UTC (08:30 Bangladesh time) on the current UTC date.
+          target="$(date -u -d "$(date -u +%F) 02:30:00" +%s)"
+          while (( "$(date +%s)" < target )); do
+            sleep 60
+            echo "Codespace is ready; waiting for 08:30 Bangladesh time."
+          done
+
+          cd /workspaces/Faceless-shorts
+          log_file="$HOME/faceless-shorts-daily-$(date +%F).log"
+
+          # Keep generated content and diagnostics inside the Codespace.
+          # Do not print Drive filenames, generated text, or credentials into
+          # the public GitHub Actions log.
+          if claude -p "make two" --output-format text >"$log_file" 2>&1; then
+            echo "Claude production command completed. Private log: $log_file"
+          else
+            result=$?
+            echo "Claude production command failed (exit $result). Private log: $log_file"
+            exit "$result"
+          fi
+          REMOTE
