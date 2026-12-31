@@ -105,6 +105,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+
+          # Always request Codespace shutdown after the production SSH session
+          # exits, whether Claude succeeds or reports an error.
+          stop_codespace() {
+            echo "Requesting Codespace shutdown to avoid idle billing."
+            gh api -X POST "/user/codespaces/${CODESPACE_NAME}/stop" || \
+              echo "::warning::Could not stop the Codespace automatically; please check its state."
+          }
+          trap stop_codespace EXIT
+
           gh codespace ssh --codespace "${CODESPACE_NAME}" -- -i "$HOME/.ssh/codespace_actions" "bash -s" <<'REMOTE'
           set -euo pipefail
 
