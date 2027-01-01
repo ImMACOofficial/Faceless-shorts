@@ -120,9 +120,10 @@ Call the Zapier tools the way this session exposes them; in Code Mode that is in
    If no connection exists yet, `manage_zapier_connections({ selected_api: "YouTubeV4CLIAPI" })` returns a connect URL for the user.
 2. **Host the file.** The action's `video` / `thumbnail` params need a URL Zapier's servers can fetch; a local path is silently wrong.
    Put the MP4 on a temp host, in this order (all tested 2026-11-03; on Windows use `curl.exe`):
-   - a. **litterbox** (1 h to 72 h expiry, up to 1 GB): `curl -F "reqtype=fileupload" -F "time=1h" -F "fileToUpload=@renders/<name>.mp4" https://litterbox.catbox.moe/resources/internals/api.php` → returns the direct URL as plain text.
-   - b. **uguu.se** (about 3 h expiry, good for shorts under 35 MB): `curl -F "files[]=@renders/<name>.mp4" https://uguu.se/upload` → returns JSON; use `files[0].url` (the `d.uguu.se/...` link).
-   - c. **catbox** (permanent, no expiry): same call as (a) without `-F "time=1h"`. Public forever, so only with the user's OK.
+   - a. **GitHub Release** (user-approved public temporary hosting): follow `VIDEO_RELEASE_TRANSFER.md`. Keep the main repo separate; use the dedicated public video-only repo `ImMACOofficial/temp-videos`, publish with `bash scripts/publish-video-release.sh <video.mp4>`, and give Zapier the exact `VIDEO_DOWNLOAD_URL` printed by the script. The script requires the Codespaces secret `VIDEO_TOKEN`, checks that the destination repo is public, and never prints the token. Delete the release with `bash scripts/delete-video-release.sh <RELEASE_TAG>` only after every required Zapier upload succeeds and YouTube processing is confirmed. The asset is public until deletion.
+   - b. **litterbox** (1 h to 72 h expiry, up to 1 GB): `curl -F "reqtype=fileupload" -F "time=1h" -F "fileToUpload=@renders/<name>.mp4" https://litterbox.catbox.moe/resources/internals/api.php` → returns the direct URL as plain text.
+   - c. **uguu.se** (about 3 h expiry, good for shorts under 35 MB): `curl -F "files[]=@renders/<name>.mp4" https://uguu.se/upload` → returns JSON; use `files[0].url` (the `d.uguu.se/...` link).
+   - d. **catbox** (permanent, no expiry): same call as (a) without `-F "time=1h"`. Public forever, so only with the user's OK.
    - Skip these (verified broken 2026-11-03, don't waste retries): 0x0.st (uploads disabled), tmpfiles.org (link is a viewer page, not the raw file), gofile.io (raw download needs an account token), file.io (curl API redirects to its web app), bashupload.com, temp.sh (dead).
    - **Always verify** the URL before using it: `curl -sSI <url>` must return 200/206 with a video content-type. Never trust a host's JSON without checking.
    - Tell the user this puts their video on a public temp host that expires by itself.
