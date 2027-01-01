@@ -19,4 +19,7 @@
 
 ## Confirmed integrations
 - The user wants Claude Code to work with Zapier and Google Drive.
-- Those integrations are not yet configured or tested in this Codespace.
+- A temporary GitHub Release transfer fallback is implemented in `scripts/publish-video-release.sh` and `scripts/delete-video-release.sh`, documented in `VIDEO_RELEASE_TRANSFER.md`, and referenced by the faceless-shorts skill.
+- The dedicated public video-only repository `ImMACOofficial/temp-videos` and Codespaces secret `VIDEO_TOKEN` still require one-time user setup. Never put the token in tracked files or logs.
+- The release asset must remain available until required Zapier uploads succeed and YouTube processing is confirmed; then delete the release.
+- The Google Drive/Zapier actions and the complete end-to-end release upload have not yet been tested.
